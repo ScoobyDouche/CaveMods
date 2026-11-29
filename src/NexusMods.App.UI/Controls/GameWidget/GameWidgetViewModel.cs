@@ -65,6 +65,7 @@ public class GameWidgetViewModel : AViewModel<IGameWidgetViewModel>, IGameWidget
 
                         return Language.GameWidget_VersionUnknown;
                     })
+                    .OnUI()
                     .BindToVM(this, vm => vm.Version)
                     .DisposeWith(disposables);
 

@@ -10,6 +10,7 @@ using NexusMods.DataModel;
 using NexusMods.MnemonicDB.Abstractions;
 using NexusMods.Paths;
 using NexusMods.Sdk.FileExtractor;
+using NexusMods.Sdk.Games;
 using NexusMods.Sdk.Loadouts;
 using NexusMods.Sdk.ProxyConsole;
 using NexusMods.Sdk.Tracking;
@@ -38,7 +39,10 @@ internal static class CleanupVerbs
 
         // Step 1: Revert the managed games to their original state
         var db = conn.Db;
+        // Loadouts for games that are no longer installed have nothing on disk to revert
+        var gameRegistry = conn.ServiceProvider.GetRequiredService<IGameRegistry>();
         var managedInstallations = Loadout.All(db)
+            .Where(loadout => gameRegistry.TryGetGameInstallation(loadout, out _))
             .Select(loadout => loadout.InstallationInstance)
             .Distinct();
 

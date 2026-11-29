@@ -374,7 +374,9 @@ public class MyGamesViewModel : APageViewModel<IMyGamesViewModel>, IMyGamesViewM
         }
 
         // no applied loadout, return the first one
-        var loadout = Loadout.All(conn.Db).FirstOrOptional(loadout => loadout.IsVisible() && loadout.InstallationInstance.Equals(installation));
+        var loadout = Loadout.All(conn.Db).FirstOrOptional(loadout => loadout.IsVisible()
+            && _gameRegistry.TryGetGameInstallation(loadout, out var loadoutInstallation)
+            && loadoutInstallation.Equals(installation));
         return loadout.HasValue ? loadout.Value.LoadoutId : Optional<LoadoutId>.None;
     }
     

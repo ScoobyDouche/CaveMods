@@ -63,14 +63,20 @@ internal class LoadoutParser(IConnection conn, IOptionParser<IGame> gameParser) 
         switch (found.Length)
         {
             case 0:
-                throw new Exception($"No loadout found with name or id {input}");
+                value = default;
+                error = $"No loadout found with name or id {input}";
+                return false;
             case > 1:
-                throw new Exception($"Multiple loadouts found with name {input}");
+                value = default;
+                error = $"Multiple loadouts found with name {input}";
+                return false;
             case 1:
                 value = found[0];
                 return true;
             default:
-                throw new Exception($"No loadout found with name {input}");
+                value = default;
+                error = $"No loadout found with name {input}";
+                return false;
         }
     }
 }

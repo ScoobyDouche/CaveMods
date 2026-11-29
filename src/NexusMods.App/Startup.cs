@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.ReactiveUI;
@@ -54,6 +55,14 @@ public class Startup
         provider.GetService<MeterProvider>();
         provider.GetService<TracerProvider>();
 
+        // SIGTERM/SIGINT (e.g. `kill`, Ctrl+C, session logout) used to hang the app because the
+        // runtime started shutting down while the UI loop was still running. Ask the UI to close instead.
+        _shutdownSignals =
+        [
+            PosixSignalRegistration.Create(PosixSignal.SIGTERM, RequestUiShutdown),
+            PosixSignalRegistration.Create(PosixSignal.SIGINT, RequestUiShutdown),
+        ];
+
         try
         {
             builder.StartWithClassicDesktopLifetime(args);
@@ -65,6 +74,21 @@ public class Startup
         }
     }
 #pragma warning restore CS0028
+
+    private static PosixSignalRegistration[] _shutdownSignals = [];
+
+    private static void RequestUiShutdown(PosixSignalContext context)
+    {
+        context.Cancel = true;
+        _logger.LogInformation("Received {Signal}, shutting down", context.Signal);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime lifetime)
+                lifetime.Shutdown();
+            else
+                Environment.Exit(0);
+        });
+    }
 
     private static void AppMain(Application app, string[] args)
     {
