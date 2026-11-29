@@ -42,7 +42,10 @@ internal class PakModInstaller : ALibraryArchiveInstaller
 
         var selection = SelectFiles(files.Select(f => f.Item.Path));
         if (selection.Error is not null)
+        {
+            Logger.LogInformation("Not installing `{Name}` automatically: {Reason}", libraryArchive.AsLibraryFile().AsLibraryItem().Name, selection.Error);
             return ValueTask.FromResult<InstallerResult>(new NotSupported(Reason: selection.Error));
+        }
 
         var wanted = selection.Files.ToHashSet();
         foreach (var file in files)
@@ -61,7 +64,9 @@ internal class PakModInstaller : ALibraryArchiveInstaller
     /// </summary>
     internal static Selection SelectFiles(IEnumerable<RelativePath> archivePaths)
     {
-        var all = archivePaths.ToArray();
+        // Archives zipped on macOS carry AppleDouble metadata ("__MACOSX/" and "._name" files) that look like
+        // copies of the real files; they aren't game data
+        var all = archivePaths.Where(p => !IsMacOsMetadata(p)).ToArray();
         var paks = all.Where(p => p.Extension.Equals(PakModPaths.Pak)).ToArray();
         if (paks.Length == 0)
             return new Selection([], "Archive contains no .pak files");
@@ -75,6 +80,10 @@ internal class PakModInstaller : ALibraryArchiveInstaller
 
         return new Selection(paks.Concat(companions).ToArray(), null);
     }
+
+    internal static bool IsMacOsMetadata(RelativePath path) =>
+        path.FileName.ToString().StartsWith("._", StringComparison.Ordinal)
+        || path.Parts.Any(part => part.ToString().Equals("__MACOSX", StringComparison.OrdinalIgnoreCase));
 
     private static string StemKey(RelativePath path) => path.Parent.Join(path.FileName.ToString()[..^path.Extension.ToString().Length]).ToString();
 }

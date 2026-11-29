@@ -342,7 +342,12 @@ public class InstallCollectionDownloadJob : IJobDefinitionWithStart<InstallColle
             LoadoutItemGroup = group.GetNexusCollectionItemLoadoutGroup(tx).GetLoadoutItemGroup(tx),
         };
 
-        // Now we map the files to their locations based on the hashes
+        // Now we map the files to their locations based on the hashes. Some games' collections store these
+        // paths relative to a mods folder rather than the game folder.
+        var filesRoot = Loadout.Load(Connection.Db, TargetLoadout).InstallationInstance.GetGame() is ICollectionFilesRoot rootProvider
+            ? rootProvider.CollectionFilesRoot
+            : new GamePath(LocationId.Game, RelativePath.Empty);
+
         foreach (var pair in CollectionMod.Hashes)
         {
             // Try and find the hash we are looking for
@@ -356,7 +361,7 @@ public class InstallCollectionDownloadJob : IJobDefinitionWithStart<InstallColle
                 Size = libraryItem.Size,
                 LoadoutItemWithTargetPath = new LoadoutItemWithTargetPath.New(tx, fileId)
                 {
-                    TargetPath = (fileId, LocationId.Game, pair.Path),
+                    TargetPath = (fileId, filesRoot.LocationId, filesRoot.Path.Join(pair.Path)),
                     LoadoutItem = new LoadoutItem.New(tx, fileId)
                     {
                         Name = pair.Path,

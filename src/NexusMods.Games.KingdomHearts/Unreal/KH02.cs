@@ -16,7 +16,7 @@ namespace NexusMods.Games.KingdomHearts.Unreal;
 /// collection. Only 0.2 is modded here: Dream Drop Distance in the same install packs its data in .hed/.pkg
 /// archives that need OpenKH. Windows-only, so this targets the Steam build under Proton.
 /// </summary>
-public class KH02 : IGame, IGameData<KH02>
+public class KH02 : IGame, IGameData<KH02>, ICollectionFilesRoot
 {
     public static GameId GameId { get; } = GameId.From("SquareEnix.KingdomHearts02");
     public static string DisplayName => "Kingdom Hearts 0.2 Birth by Sleep";
@@ -57,6 +57,9 @@ public class KH02 : IGame, IGameData<KH02>
             { LocationId.Game, gameLocatorResult.Path },
         }.ToImmutableDictionary();
     }
+
+    /// <inheritdoc />
+    public GamePath CollectionFilesRoot { get; } = new(LocationId.Game, PakModPaths.KH02.ModsFolder);
 
     public GamePath GetPrimaryFile(GameInstallation installation) => new(LocationId.Game, PakModPaths.KH02.Executable);
 }

@@ -61,3 +61,29 @@ public class PakModTests
     public void RejectsSeveralVersionsOfTheSamePak() =>
         Select("Red/Sora_P.pak", "Blue/Sora_P.pak").Error.Should().Contain("Sora_P.pak");
 }
+
+public class MacOsArchiveTests
+{
+    [Fact]
+    public void IgnoresMacOsMetadata()
+    {
+        // layout of the "Quadratum Bundle" archive, zipped on macOS
+        var selection = PakModInstaller.SelectFiles([
+            "Quadratum Bundle/zzzHudCommandQT (Classic).pak",
+            "Quadratum Bundle/zzzHudCommandQT (Quadratum).pak",
+            "Quadratum Bundle/._zzzHudCommandQT (Classic).pak",
+            "Quadratum Bundle/._zzzHudCommandQT (Quadratum).pak",
+            "__MACOSX/Quadratum Bundle/._zzzHudCommandQT (Classic).pak",
+            "__MACOSX/Quadratum Bundle/._zzzHudCommandQT (Quadratum).pak",
+        ]);
+
+        selection.Error.Should().BeNull();
+        selection.Files.Select(f => f.ToString()).Should().BeEquivalentTo(
+            "Quadratum Bundle/zzzHudCommandQT (Classic).pak",
+            "Quadratum Bundle/zzzHudCommandQT (Quadratum).pak");
+    }
+
+    [Fact]
+    public void OnlyMetadataMeansNoPaks() =>
+        PakModInstaller.SelectFiles(["__MACOSX/._mod.pak", "._mod.pak"]).Error.Should().NotBeNull();
+}

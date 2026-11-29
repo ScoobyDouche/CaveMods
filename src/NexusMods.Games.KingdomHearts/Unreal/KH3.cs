@@ -14,7 +14,7 @@ namespace NexusMods.Games.KingdomHearts.Unreal;
 /// <summary>
 /// Kingdom Hearts III + Re Mind (Unreal Engine 4). Windows-only, so this targets the Steam build under Proton.
 /// </summary>
-public class KH3 : IGame, IGameData<KH3>
+public class KH3 : IGame, IGameData<KH3>, ICollectionFilesRoot
 {
     public static GameId GameId { get; } = GameId.From("SquareEnix.KingdomHearts3");
     public static string DisplayName => "Kingdom Hearts III";
@@ -33,7 +33,7 @@ public class KH3 : IGame, IGameData<KH3>
     public ILibraryItemInstaller[] LibraryItemInstallers { get; }
     private readonly Lazy<ISortOrderManager> _sortOrderManager;
     public ISortOrderManager SortOrderManager => _sortOrderManager.Value;
-    public IDiagnosticEmitter[] DiagnosticEmitters { get; } = [];
+    public IDiagnosticEmitter[] DiagnosticEmitters { get; } = [new SteamPatchPaksEmitter(PakModPaths.KH3)];
 
     public KH3(IServiceProvider provider)
     {
@@ -55,6 +55,9 @@ public class KH3 : IGame, IGameData<KH3>
             { LocationId.Game, gameLocatorResult.Path },
         }.ToImmutableDictionary();
     }
+
+    /// <inheritdoc />
+    public GamePath CollectionFilesRoot { get; } = new(LocationId.Game, PakModPaths.KH3.ModsFolder);
 
     public GamePath GetPrimaryFile(GameInstallation installation) => new(LocationId.Game, PakModPaths.KH3.Executable);
 }

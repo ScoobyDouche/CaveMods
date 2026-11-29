@@ -41,6 +41,11 @@ internal sealed class PakModPaths
 
     internal RelativePath ModsFolder { get; }
 
+    /// <summary>
+    /// The game's own Content/Paks folder (parent of <see cref="ModsFolder"/>).
+    /// </summary>
+    internal RelativePath PaksFolder => ModsFolder.Parent;
+
     internal RelativePath Executable { get; }
 
     internal bool IsManaged(GamePath path)
